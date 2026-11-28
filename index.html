@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahdis Mirzaei — Nocturne & Formalisms</title>
+  <!-- Editorial & Poetic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@300;400&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-deep: #070d19;
+      --bg-card: rgba(11, 21, 40, 0.58);
+      --bg-card-hover: rgba(16, 30, 56, 0.72);
+      --text-primary: #f4efe6;
+      --text-secondary: #b4c3dc;
+      --text-muted: #7b8fa8;
+      --gold-primary: #f3d37a;
+      --gold-soft: rgba(243, 211, 122, 0.22);
+      --gold-border: rgba(243, 211, 122, 0.16);
+      --gold-glow: rgba(243, 211, 122, 0.35);
+      --cobalt-accent: #82a8e8;
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      selection-background-color: var(--gold-primary);
+    }
+
+    ::selection {
+      background: rgba(243, 211, 122, 0.25);
+      color: #fff;
+    }
+
+    /* Interactive Van Gogh Starry Night Canvas */
+    #nocturne-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Subtle Painterly Canvas Grain Overlay */
+    .canvas-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Ambient Vignette for Readability */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 75% 22%, transparent 10%, rgba(7, 13, 25, 0.45) 55%, rgba(6, 11, 22, 0.82) 100%);
+    }
+
+    /* Main Layout Container */
+    .site-wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 6rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+    }
+
+    body.sky-mode .site-wrapper {
+      opacity: 0.04;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+
+    /* Top Lunar Navigation */
+    header.site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.75rem;
+      margin-bottom: 3.5rem;
+      border-bottom: 1px solid rgba(243, 211, 122, 0.14);
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .brand-monogram {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-soft);
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--gold-primary);
+      background: rgba(12, 23, 44, 0.6);
+      box-shadow: 0 0 18px rgba(243, 211, 122, 0.12);
+      transition: transform 0.5s var(--ease-out-expo), border-color 0.4s ease;
+    }
+
+    .brand:hover .brand-monogram {
+      transform: rotate(-12deg) scale(1.05);
+      border-color: var(--gold-primary);
+    }
+
+    .brand-text {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+    }
+
+    nav.lunar-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(9, 18, 34, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 0.35rem;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 211, 122, 0.14);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      padding: 0.48rem 0.95rem;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.4s var(--ease-out-expo);
+      position: relative;
+    }
+
+    .nav-btn svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0.65;
+      transition: transform 0.5s var(--ease-out-expo), opacity 0.4s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-btn:hover svg {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    .nav-btn.active {
+      color: #091224;
+      background: var(--gold-primary);
+      font-weight: 500;
+      box-shadow: 0 2px 16px rgba(243, 211, 122, 0.32);
+    }
+
+    .nav-btn.active svg {
+      opacity: 1;
+    }
+
+    /* Tab Sections & Choreographed Motion */
+    .tab-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: panelFadeIn 0.75s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes panelFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+
+    .tab-panel.active .stagger-item {
+      animation: itemReveal 0.7s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes itemReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Typography & Section Styling */
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--gold-primary);
+      margin-bottom: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 1px;
+      background: var(--gold-primary);
+      opacity: 0.7;
+    }
+
+    h1.hero-title {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(2.8rem, 6vw, 4.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 1.35rem;
+    }
+
+    h1.hero-title em {
+      font-style: italic;
+      color: var(--gold-primary);
+      font-weight: 400;
+    }
+
+    .hero-lead {
+      font-size: 1.08rem;
+      color: var(--text-secondary);
+      max-width: 610px;
+      line-height: 1.85;
+      margin-bottom: 2rem;
+    }
+
+    .hero-lead strong {
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    /* Subtle Contact Links */
+    .contact-constellation {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 4rem;
+    }
+
+    .celestial-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 1rem;
+      border-radius: 999px;
+      background: rgba(13, 25, 48, 0.55);
+      border: 1px solid var(--gold-border);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(8px);
+      transition: all 0.35s var(--ease-out-expo);
+    }
+
+    .celestial-pill:hover {
+      border-color: var(--gold-primary);
+      color: var(--gold-primary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 12px rgba(243, 211, 122, 0.12);
+    }
+
+    .celestial-pill span.sym {
+      color: var(--gold-primary);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(243, 211, 122, 0.14);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: 1.85rem;
+      font-weight: 400;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .section-title .numeral {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--gold-primary);
+      opacity: 0.85;
+    }
+
+    .section-subtitle {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* News Section on Home Tab */
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .news-item {
+      display: grid;
+      grid-template-columns: 115px 1fr;
+      gap: 1.25rem;
+      padding: 1rem 1.35rem;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid rgba(243, 211, 122, 0.11);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      align-items: baseline;
+      transition: all 0.4s var(--ease-out-expo);
+    }
+
+    .news-item:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(243, 211, 122, 0.3);
+      transform: translateX(4px);
+    }
+
+    .news-date {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--gold-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .news-text {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .news-text strong {
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    /* Painterly Cards */
+    .card-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+      margin-bottom: 3rem;
+    }
+
+    .nocturne-card {
+      position: relative;
+      padding: 1.65rem 1.85rem;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: all 0.45s var(--ease-out-expo);
+      overflow: hidden;
+    }
+
+    .nocturne-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .nocturne-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(243, 211, 122, 0.35);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(3, 7, 15, 0.55);
+    }
+
+    .nocturne-card:hover::before {
+      opacity: 0.65;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.35rem;
+    }
+
+    .card-title {
+      font-family: var(--serif);
+      font-size: 1.42rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .card-meta {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--gold-primary);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .card-sub {
+      font-size: 0.88rem;
+      color: var(--cobalt-accent);
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card-sub span.loc {
+      color: var(--text-muted);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 0.96rem;
+    }
+
+    .card-body {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .card-body ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .card-body li {
+      position: relative;
+      padding-left: 1.2rem;
+    }
+
+    .card-body li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      top: 0.05rem;
+      font-size: 0.65rem;
+      color: var(--gold-primary);
+      opacity: 0.8;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1.1rem;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(243, 211, 122, 0.07);
+      border: 1px solid rgba(243, 211, 122, 0.18);
+      color: var(--gold-primary);
+      letter-spacing: 0.03em;
+    }
+
+    /* Authors highlight */
+    .authors {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .authors .me {
+      color: var(--gold-primary);
+      font-weight: 400;
+      border-bottom: 1px dotted rgba(243, 211, 122, 0.5);
+    }
+
+    .venue {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    /* Grid for Projects & Notes */
+    .celestial-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.35rem;
+      margin-bottom: 3rem;
+    }
+
+    /* Teaching Compact Table-List in CV */
+    .teaching-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .teaching-role-header {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.18rem;
+      color: var(--gold-primary);
+      margin-bottom: 0.65rem;
+      padding-left: 0.25rem;
+    }
+
+    .teaching-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .teaching-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.75rem 1.15rem;
+      border-radius: 10px;
+      background: rgba(11, 21, 40, 0.45);
+      border: 1px solid rgba(243, 211, 122, 0.09);
+      gap: 1rem;
+      flex-wrap: wrap;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .teaching-row:hover {
+      border-color: rgba(243, 211, 122, 0.26);
+      background: rgba(16, 30, 56, 0.6);
+    }
+
+    .teaching-course {
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .teaching-course span.inst {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .teaching-course small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 0.15rem;
+    }
+
+    /* Notes / Marginalia Interactive Cards */
+    .note-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .note-symbol {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      color: var(--gold-primary);
+      margin-bottom: 0.65rem;
+      display: inline-block;
+    }
+
+    .note-expand {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed rgba(243, 211, 122, 0.18);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .note-card.open .note-expand {
+      display: block;
+      animation: panelFadeIn 0.4s var(--ease-out-expo) forwards;
+    }
+
+    .note-prompt {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--gold-primary);
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0.8;
+    }
+
+    /* CV Filter Pills */
+    .cv-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .cv-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .filter-chip {
+      background: rgba(11, 21, 40, 0.55);
+      border: 1px solid var(--gold-border);
+      color: var(--text-secondary);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .filter-chip:hover, .filter-chip.active {
+      background: rgba(243, 211, 122, 0.16);
+      color: var(--gold-primary);
+      border-color: var(--gold-primary);
+    }
+
+    .print-btn {
+      background: transparent;
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-primary);
+      padding: 0.4rem 0.95rem;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .print-btn:hover {
+      background: var(--gold-primary);
+      color: #081121;
+    }
+
+    /* Floating Sky Observer Toggle */
+    .sky-controls {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .sky-toggle {
+      background: rgba(9, 18, 34, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(243, 211, 122, 0.25);
+      color: var(--gold-primary);
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      transition: all 0.35s var(--ease-out-expo);
+    }
+
+    .sky-toggle:hover {
+      border-color: var(--gold-primary);
+      transform: translateY(-2px);
+    }
+
+    .phase-indicator {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background: rgba(9, 18, 34, 0.72);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 211, 122, 0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Footer */
+    footer.site-footer {
+      margin-top: auto;
+      padding-top: 3rem;
+      border-top: 1px solid rgba(243, 211, 122, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    footer .quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 680px) {
+      .site-wrapper {
+        padding: 1.5rem 1.2rem 5rem;
+      }
+      header.site-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      nav.lunar-nav {
+        width: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+      }
+      .nav-btn {
+        padding: 0.45rem 0.7rem;
+        font-size: 0.78rem;
+      }
+      .news-item {
+        grid-template-columns: 1fr;
+        gap: 0.3rem;
+      }
+      .celestial-grid {
+        grid-template-columns: 1fr;
+      }
+      .phase-indicator {
+        display: none;
+      }
+    }
+
+    @media print {
+      #nocturne-canvas, .canvas-grain, .vignette, .sky-controls, nav.lunar-nav, .cv-controls {
+        display: none !important;
+      }
+      body, html {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .site-wrapper {
+        max-width: 100%;
+        padding: 0;
+      }
+      .tab-panel {
+        display: block !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .nocturne-card, .news-item, .teaching-row {
+        background: #fff !important;
+        border: 1px solid #ddd !important;
+        color: #000 !important;
+        box-shadow: none !important;
+      }
+      .card-title, .section-title, h1.hero-title, .venue, .teaching-course {
+        color: #000 !important;
+      }
+      .card-body, .news-text, .hero-lead, .authors {
+        color: #222 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Procedural Van Gogh Starry Night & Lunar Phase Canvas -->
+  <canvas id="nocturne-canvas"></canvas>
+  <div class="canvas-grain"></div>
+  <div class="vignette"></div>
+
+  <div class="site-wrapper">
+    <!-- Navigation -->
+    <header class="site-header">
+      <a class="brand" onclick="switchTab('home')">
+        <div class="brand-monogram">M</div>
+        <span class="brand-text">Mahdis Mirzaei</span>
+      </a>
+
+      <nav class="lunar-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+          <!-- Waxing Crescent -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14.5 3.5a8.5 8.5 0 1 0 0 17 7.5 7.5 0 0 1 0-17z" fill="currentColor"/>
+          </svg>
+          Home
+        </button>
+        <button class="nav-btn" data-tab="research" onclick="switchTab('research')">
+          <!-- First Quarter -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="8.5"/>
+            <path d="M12 3.5a8.5 8.5 0 0 1 0 17V3.5z" fill="currentColor"/>
+          </svg>
+          Research
+        </button>
+        <button class="nav-btn" data-tab="projects" onclick="switchTab('projects')">
+          <!-- Waxing Gibbous -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="8.5"/>
+            <path d="M12 3.5a8.5 8.5 0 0 1 0 17c-2.5 0-4.5-3.8-4.5-8.5S9.5 3.5 12 3.5z" fill="currentColor"/>
+          </svg>
+          Projects
+        </button>
+        <button class="nav-btn" data-tab="cv" onclick="switchTab('cv')">
+          <!-- Full Moon -->
+          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="8.5"/>
+          </svg>
+          CV
+        </button>
+        <button class="nav-btn" data-tab="notes" onclick="switchTab('notes')">
+          <!-- Waning Crescent -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9.5 3.5a8.5 8.5 0 1 1 0 17 7.5 7.5 0 0 0 0-17z" fill="currentColor"/>
+          </svg>
+          Notes
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==========================================
+         TAB 1: HOME
+         ========================================== -->
+    <main id="tab-home" class="tab-panel active">
+      <div class="stagger-item" style="animation-delay: 0.05s;">
+        <span class="eyebrow">Lunar Phase I · Nocturne & Formalisms</span>
+        <h1 class="hero-title">
+          Formal logic, language cores,<br/>
+          &amp; <em>quiet mathematical proofs.</em>
+        </h1>
+        <p class="hero-lead">
+          I am <strong>Mahdis Mirzaei</strong>, an undergraduate in Computer Engineering at the <strong>University of Tehran</strong> (GPA 19.17/20, top 10%) and a Summer Research Intern at <strong>EPFL’s DEDIS Laboratory</strong>. My work lives at the intersection of theorem proving, programming languages, compilers, and geometric algorithms.
+        </p>
+      </div>
+
+      <!-- Contact & Links strictly from CV -->
+      <div class="contact-constellation stagger-item" style="animation-delay: 0.14s;">
+        <a class="celestial-pill" href="mailto:mhdys5998@gmail.com">
+          <span class="sym">✉</span> mhdys5998@gmail.com
+        </a>
+        <a class="celestial-pill" href="https://github.com/mhieir" target="_blank" rel="noopener">
+          <span class="sym">⌘</span> github.com/mhieir
+        </a>
+        <a class="celestial-pill" href="https://t.me/mhieir" target="_blank" rel="noopener">
+          <span class="sym">§</span> @mhieir
+        </a>
+        <a class="celestial-pill" href="https://scholar.google.com/scholar?q=Mahdis+Mirzaei" target="_blank" rel="noopener">
+          <span class="sym">✦</span> Google Scholar
+        </a>
+      </div>
+
+      <!-- News Section strictly derived from CV milestones -->
+      <section class="stagger-item" style="animation-delay: 0.22s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">I.</span> Recent News</h2>
+          <span class="section-subtitle">2025 — 2026 CHRONICLE</span>
+        </div>
+
+        <div class="news-list">
+          <div class="news-item">
+            <span class="news-date">Oct. 2026</span>
+            <p class="news-text">
+              Started my B.Sc. thesis at the <strong>Rebeca Research Group</strong> (University of Tehran), designing a shared core for Rebeca language variants under the supervision of <strong>Dr. Fatemeh Ghassemi</strong>.
+            </p>
+          </div>
+
+          <div class="news-item">
+            <span class="news-date">Jul. – Oct. 2026</span>
+            <p class="news-text">
+              Joined <strong>EPFL – DEDIS Laboratory</strong> in Lausanne as a Summer Research Intern with <strong>Prof. Bryan Ford</strong>, working on a Reflective Grounded Arithmetic (RGA) proof checker in Standard ML and Isabelle/HOL; acknowledged in <em>arXiv:2607.25533</em>.
+            </p>
+          </div>
+
+          <div class="news-item">
+            <span class="news-date">Sep. 2026</span>
+            <p class="news-text">
+              Serving as <strong>Head Teaching Assistant</strong> for <em>Algorithm Design</em> (Dr. Mohammad Javad Dousti) and continuing as Head TA for <em>Compiler Design and Programming Languages</em> (Dr. Fatemeh Ghassemi) at the University of Tehran.
+            </p>
+          </div>
+
+          <div class="news-item">
+            <span class="news-date">2026</span>
+            <p class="news-text">
+              Our paper <strong>“CFI Checking by Collaboration of Processor-Compiler and its RTL Implementation”</strong> was accepted at the <em>39th IEEE Int. Symp. on Defect and Fault Tolerance in VLSI and Nanotechnology Systems (DFTS 2026)</em>, Rome, Italy.
+            </p>
+          </div>
+
+          <div class="news-item">
+            <span class="news-date">2026</span>
+            <p class="news-text">
+              Journal version of <strong>“Geometric Freeze-Tag Problem”</strong> published in <em>Autonomous Agents and Multi-Agent Systems (JAAMAS)</em>, Vol. 40, Article 11 (following our conference paper at <em>AAMAS 2025</em> in Detroit).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Minimal Snapshot of Focus Areas -->
+      <section class="stagger-item" style="animation-delay: 0.3s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">II.</span> Research Constellations</h2>
+          <span class="section-subtitle">CORE THREADS</span>
+        </div>
+
+        <div class="celestial-grid">
+          <div class="nocturne-card" onclick="switchTab('research')" style="cursor:pointer;">
+            <div class="card-top">
+              <h3 class="card-title">Formal Verification &amp; Logic</h3>
+              <span class="card-meta">Isabelle/HOL · SML</span>
+            </div>
+            <div class="card-body" style="margin-top:0.5rem;">
+              Code-extractable proof checking and soundness proofs for Reflective Grounded Arithmetic (RGA), alongside graduate work in formal modeling and verification.
+            </div>
+          </div>
+
+          <div class="nocturne-card" onclick="switchTab('research')" style="cursor:pointer;">
+            <div class="card-top">
+              <h3 class="card-title">Languages &amp; Compilers</h3>
+              <span class="card-meta">Rebeca · C · Jasmin</span>
+            </div>
+            <div class="card-body" style="margin-top:0.5rem;">
+              Shared language cores across compilers and model checkers, processor–compiler control-flow integrity (DICON), and backend code generation for SAYAC.
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         TAB 2: RESEARCH
+         ========================================== -->
+    <main id="tab-research" class="tab-panel">
+      <div class="stagger-item" style="animation-delay: 0.05s;">
+        <span class="eyebrow">Lunar Phase II · First Quarter</span>
+        <h1 class="hero-title">Publications &amp; <em>Research</em></h1>
+        <p class="hero-lead">
+          Investigations spanning interactive theorem proving, actor-based modeling languages, compiler–architecture security, and computational geometry.
+        </p>
+      </div>
+
+      <!-- Publications -->
+      <section class="stagger-item" style="animation-delay: 0.12s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">I.</span> Publications</h2>
+          <span class="section-subtitle">PEER-REVIEWED</span>
+        </div>
+
+        <div class="card-stack">
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">Geometric Freeze-Tag Problem</h3>
+              <span class="card-meta">2026 · JAAMAS &amp; AAMAS '25</span>
+            </div>
+            <p class="authors">
+              S. Alipour, A. Ahadi, K. Baghestani, S. Sahraei, <span class="me">M. Mirzaei</span>
+            </p>
+            <p class="venue">
+              Autonomous Agents and Multi-Agent Systems (JAAMAS), Vol. 40, Article 11, 2026.
+            </p>
+            <div class="card-body" style="margin-top: 0.45rem;">
+              Conference version in <em>Proc. AAMAS 2025</em>, Detroit, USA.
+            </div>
+            <div class="tag-row">
+              <span class="tag">Computational Geometry</span>
+              <span class="tag">2D &amp; 3D Bounds</span>
+              <span class="tag">Multi-Agent Systems</span>
+            </div>
+          </article>
+
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">CFI Checking by Collaboration of Processor-Compiler and its RTL Implementation</h3>
+              <span class="card-meta">2026 · IEEE DFTS</span>
+            </div>
+            <p class="authors">
+              S. Azizi, T. Sarpoolaki, B. Einollahi, R. Einollahi, <span class="me">M. Mirzaei</span>, S. Safari, Z. Navabi
+            </p>
+            <p class="venue">
+              Accepted at the 39th IEEE Int. Symp. on Defect and Fault Tolerance in VLSI and Nanotechnology Systems (DFTS 2026), Rome, Italy.
+            </p>
+            <div class="tag-row">
+              <span class="tag">Control-Flow Integrity</span>
+              <span class="tag">DICON-Discovery</span>
+              <span class="tag">Compiler–Processor Collaboration</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Research Experience -->
+      <section class="stagger-item" style="animation-delay: 0.2s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">II.</span> Research Experience</h2>
+          <span class="section-subtitle">LABORATORIES &amp; GROUPS</span>
+        </div>
+
+        <div class="card-stack">
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">EPFL – DEDIS Laboratory</h3>
+              <span class="card-meta">Jul. 2026 – Oct. 2026</span>
+            </div>
+            <div class="card-sub">
+              <span>Summer Research Intern · Supervisor: Prof. Bryan Ford</span>
+              <span class="loc">Lausanne, Switzerland</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li><strong>Project:</strong> Reflective Grounded Arithmetic (RGA) proof checker.</li>
+                <li>Implemented and tested all 41 RGA inference rules in Standard ML.</li>
+                <li>Developed a code-extractable proof checker in Isabelle/HOL and worked on its soundness proof.</li>
+                <li>Acknowledged in B. Ford, <em>Computable Quantification in Reflective Grounded Arithmetic</em>, <a href="https://arxiv.org/abs/2607.25533" target="_blank" rel="noopener" style="color:var(--gold-primary);text-decoration:none;border-bottom:1px dotted var(--gold-primary);">arXiv:2607.25533</a>, 2026.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">University of Tehran – Rebeca Research Group</h3>
+              <span class="card-meta">Oct. 2026 – Present</span>
+            </div>
+            <div class="card-sub">
+              <span>B.Sc. Thesis · Supervisor: Dr. Fatemeh Ghassemi</span>
+              <span class="loc">Tehran, Iran</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li>Designing a shared core for Rebeca language variants, used across the compiler, model transformer, and model checker.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">University of Tehran</h3>
+              <span class="card-meta">Aug. 2025 – May 2026</span>
+            </div>
+            <div class="card-sub">
+              <span>Research Assistant · Supervisor: Prof. Zainalabedin Navabi</span>
+              <span class="loc">Tehran, Iran</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li>Implemented the DICON-discovery algorithm in C for a compiler–processor control-flow integrity scheme; work accepted at DFTS 2026.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">Tehran Institute for Advanced Studies (TeIAS)</h3>
+              <span class="card-meta">Aug. 2024 – Aug. 2025</span>
+            </div>
+            <div class="card-sub">
+              <span>Research Assistant · Supervisor: Dr. Sharareh Alipour</span>
+              <span class="loc">Tehran, Iran</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li>Contributed proof ideas and checked mathematical arguments for improved bounds on the geometric Freeze-Tag Problem in two and three dimensions; published at AAMAS 2025 and in JAAMAS 2026.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         TAB 3: PROJECTS
+         ========================================== -->
+    <main id="tab-projects" class="tab-panel">
+      <div class="stagger-item" style="animation-delay: 0.05s;">
+        <span class="eyebrow">Lunar Phase III · Waxing Gibbous</span>
+        <h1 class="hero-title">Selected <em>Artifacts &amp; Systems</em></h1>
+        <p class="hero-lead">
+          Compilers, operating system kernels, and verified proof-checking artifacts built across coursework and research.
+        </p>
+      </div>
+
+      <section class="stagger-item" style="animation-delay: 0.14s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">I.</span> Systems &amp; Compiler Engineering</h2>
+          <span class="section-subtitle">SELECTED PROJECTS</span>
+        </div>
+
+        <div class="celestial-grid">
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">SAYAC Compiler</h3>
+              <span class="card-meta">Jun. 2025 – Sep. 2025</span>
+            </div>
+            <div class="card-sub">
+              <span>University of Tehran</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li>Built a Mini-C backend for the SAYAC processor, including register and memory management, control flow, and function calls.</li>
+                <li>Tested the backend by running benchmark programs on the processor’s VHDL model.</li>
+              </ul>
+            </div>
+            <div class="tag-row">
+              <span class="tag">Compiler Backend</span>
+              <span class="tag">Mini-C</span>
+              <span class="tag">Register Allocation</span>
+              <span class="tag">SAYAC / VHDL</span>
+            </div>
+          </article>
+
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">xv6 Kernel Extensions</h3>
+              <span class="card-meta">2025</span>
+            </div>
+            <div class="card-sub">
+              <span>Operating Systems Laboratory, University of Tehran</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li>Implemented custom system calls and explored scheduling, synchronization, and page-replacement policies in xv6 using C.</li>
+              </ul>
+            </div>
+            <div class="tag-row">
+              <span class="tag">xv6 Kernel</span>
+              <span class="tag">C</span>
+              <span class="tag">Scheduling &amp; Paging</span>
+              <span class="tag">Synchronization</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="stagger-item" style="animation-delay: 0.22s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">II.</span> Research Software &amp; Course Design</h2>
+          <span class="section-subtitle">VERIFICATION &amp; LANGUAGE TOOLS</span>
+        </div>
+
+        <div class="celestial-grid">
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">RGA Proof Checker</h3>
+              <span class="card-meta">Jul. 2026 – Oct. 2026</span>
+            </div>
+            <div class="card-sub">
+              <span>EPFL – DEDIS Laboratory</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li>Implemented and tested all 41 Reflective Grounded Arithmetic (RGA) inference rules in Standard ML.</li>
+                <li>Developed a code-extractable proof checker in Isabelle/HOL and worked on its soundness proof.</li>
+              </ul>
+            </div>
+            <div class="tag-row">
+              <span class="tag">Isabelle/HOL</span>
+              <span class="tag">Standard ML</span>
+              <span class="tag">Code Extraction</span>
+            </div>
+          </article>
+
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">DICON-Discovery &amp; JVM Course Projects</h3>
+              <span class="card-meta">2025 – 2026</span>
+            </div>
+            <div class="card-sub">
+              <span>University of Tehran</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li>Implemented the DICON-discovery algorithm in C for a compiler–processor control-flow integrity scheme.</li>
+                <li>Designed course projects on JVM code generation (Jasmin) as Head TA for Compiler Design and Programming Languages.</li>
+              </ul>
+            </div>
+            <div class="tag-row">
+              <span class="tag">C</span>
+              <span class="tag">Control-Flow Integrity</span>
+              <span class="tag">JVM / Jasmin</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         TAB 4: FULL CV
+         ========================================== -->
+    <main id="tab-cv" class="tab-panel">
+      <div class="stagger-item" style="animation-delay: 0.05s;">
+        <span class="eyebrow">Lunar Phase IV · Full Moon</span>
+        <h1 class="hero-title">Curriculum <em>Vitae</em></h1>
+      </div>
+
+      <div class="cv-controls stagger-item" style="animation-delay: 0.1s;">
+        <div class="cv-filter-bar">
+          <button class="filter-chip active" onclick="filterCV('all', this)">All Sections</button>
+          <button class="filter-chip" onclick="filterCV('edu', this)">Education</button>
+          <button class="filter-chip" onclick="filterCV('res', this)">Research &amp; Pubs</button>
+          <button class="filter-chip" onclick="filterCV('teach', this)">Teaching</button>
+          <button class="filter-chip" onclick="filterCV('honors', this)">Honors &amp; Skills</button>
+        </div>
+        <a class="print-btn" href="Mahdis-Mirzaei-CV.pdf" download="Mahdis-Mirzaei-CV.pdf">Save PDF</a>
+      </div>
+
+      <!-- Education -->
+      <section class="cv-section stagger-item" data-cv="edu" style="animation-delay: 0.15s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">I.</span> Education</h2>
+          <span class="section-subtitle">ACADEMIC FOUNDATION</span>
+        </div>
+
+        <div class="card-stack">
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">University of Tehran</h3>
+              <span class="card-meta">Sep. 2023 – Jul. 2027 (expected)</span>
+            </div>
+            <div class="card-sub">
+              <span>B.Sc. in Computer Engineering · School of Electrical and Computer Engineering · <strong>GPA: 19.17/20 (top 10% of class)</strong></span>
+              <span class="loc">Tehran, Iran</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li><strong>Thesis (in progress):</strong> A shared core for Rebeca language variants, supervised by Dr. Fatemeh Ghassemi.</li>
+                <li><strong>Selected courses:</strong> Machines and Language Theory (20/20), Computer Aided Digital System (20/20), Algorithm Design (20/20), Compiler Design and Programming Languages (19.2/20).</li>
+                <li><strong>In progress (graduate level):</strong> Formal Modeling and Verification, Introduction to Software Testing; auditing Hardware Verification.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Research & Publications Summary in CV -->
+      <section class="cv-section stagger-item" data-cv="res" style="animation-delay: 0.2s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">II.</span> Research &amp; Publications</h2>
+          <span class="section-subtitle">APPOINTMENTS &amp; PAPERS</span>
+        </div>
+
+        <div class="card-stack">
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">Research Appointments</h3>
+              <span class="card-meta">2024 – Present</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li><strong>EPFL – DEDIS Laboratory</strong> (Jul. 2026 – Oct. 2026) — Summer Research Intern with Prof. Bryan Ford (Lausanne, Switzerland). RGA proof checker in Standard ML (41 inference rules) and code-extractable Isabelle/HOL checker; acknowledged in arXiv:2607.25533.</li>
+                <li><strong>University of Tehran – Rebeca Research Group</strong> (Oct. 2026 – Present) — B.Sc. Thesis with Dr. Fatemeh Ghassemi. Shared core for Rebeca language variants.</li>
+                <li><strong>University of Tehran</strong> (Aug. 2025 – May 2026) — Research Assistant with Prof. Zainalabedin Navabi. DICON-discovery algorithm in C for processor–compiler CFI; accepted at DFTS 2026.</li>
+                <li><strong>Tehran Institute for Advanced Studies</strong> (Aug. 2024 – Aug. 2025) — Research Assistant with Dr. Sharareh Alipour. Proof ideas and mathematical bounds for 2D/3D Geometric Freeze-Tag Problem; published at AAMAS 2025 &amp; JAAMAS 2026.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">Publications</h3>
+              <span class="card-meta">2025 – 2026</span>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li><strong>Geometric Freeze-Tag Problem</strong> — S. Alipour, A. Ahadi, K. Baghestani, S. Sahraei, <strong>M. Mirzaei</strong>. <em>Autonomous Agents and Multi-Agent Systems (JAAMAS)</em>, Vol. 40, Article 11, 2026. Conference version in <em>Proc. AAMAS 2025</em>, Detroit, USA.</li>
+                <li><strong>CFI Checking by Collaboration of Processor-Compiler and its RTL Implementation</strong> — S. Azizi, T. Sarpoolaki, B. Einollahi, R. Einollahi, <strong>M. Mirzaei</strong>, S. Safari, Z. Navabi. Accepted at <em>39th IEEE Int. Symp. on Defect and Fault Tolerance in VLSI and Nanotechnology Systems (DFTS 2026)</em>, Rome, Italy.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Teaching Experience -->
+      <section class="cv-section stagger-item" data-cv="teach" style="animation-delay: 0.25s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">III.</span> Teaching Experience</h2>
+          <span class="section-subtitle">UNIVERSITY OF TEHRAN &amp; SHARIF UNIVERSITY</span>
+        </div>
+
+        <div class="nocturne-card" style="margin-bottom: 1.35rem;">
+          <div class="card-top" style="margin-bottom: 1rem;">
+            <h3 class="card-title">University of Tehran</h3>
+            <span class="card-meta">Tehran, Iran</span>
+          </div>
+
+          <div class="teaching-group">
+            <div class="teaching-role-header">Head Teaching Assistant</div>
+            <div class="teaching-rows">
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Algorithm Design</strong> <span class="inst">— Dr. Mohammad Javad Dousti</span>
+                </div>
+                <span class="card-meta">Sep. 2026 – Present</span>
+              </div>
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Compiler Design and Programming Languages</strong> <span class="inst">— Dr. Fatemeh Ghassemi</span>
+                  <small>Designed course projects on JVM code generation (Jasmin)</small>
+                </div>
+                <span class="card-meta">Sep. 2025 – Present</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="teaching-group">
+            <div class="teaching-role-header">Supervising Teaching Assistant</div>
+            <div class="teaching-rows">
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Discrete Mathematics</strong> <span class="inst">— Dr. Siamak Mohammadi</span>
+                </div>
+                <span class="card-meta">Aug. 2024 – Sep. 2026</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="teaching-group" style="margin-bottom: 0;">
+            <div class="teaching-role-header">Teaching Assistant</div>
+            <div class="teaching-rows">
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Machines and Language Theory</strong> <span class="inst">— Dr. Hossein Hojjat</span>
+                  <small>Prepared the homework assignments</small>
+                </div>
+                <span class="card-meta">Sep. 2025 – Present</span>
+              </div>
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Advanced Programming</strong> <span class="inst">— Dr. Ramtin Khosravi</span>
+                </div>
+                <span class="card-meta">Feb. 2025 – Sep. 2026</span>
+              </div>
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Data Structures and Algorithms</strong> <span class="inst">— Dr. Heshaam Faili</span>
+                </div>
+                <span class="card-meta">Jan. 2025 – Feb. 2026</span>
+              </div>
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Intro. to Computing Systems and Programming</strong> <span class="inst">— Dr. Manouchehr Moradi</span>
+                </div>
+                <span class="card-meta">Sep. 2024 – Feb. 2026</span>
+              </div>
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Digital Systems</strong> <span class="inst">— Prof. Zainalabedin Navabi</span>
+                </div>
+                <span class="card-meta">Jan. 2025 – Dec. 2025</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nocturne-card" style="margin-bottom: 3rem;">
+          <div class="card-top" style="margin-bottom: 1rem;">
+            <h3 class="card-title">Sharif University of Technology</h3>
+            <span class="card-meta">Tehran, Iran</span>
+          </div>
+          <div class="teaching-group" style="margin-bottom: 0;">
+            <div class="teaching-role-header">Teaching Assistant</div>
+            <div class="teaching-rows">
+              <div class="teaching-row">
+                <div class="teaching-course">
+                  <strong>Compiler Design and Programming Languages</strong> <span class="inst">— Dr. Samane Hosseinmardi</span>
+                </div>
+                <span class="card-meta">Feb. 2026 – Sep. 2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Honors & Skills -->
+      <section class="cv-section stagger-item" data-cv="honors" style="animation-delay: 0.3s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">IV.</span> Honors, Awards &amp; Skills</h2>
+          <span class="section-subtitle">OLYMPIAD, ICPC &amp; TOOLKIT</span>
+        </div>
+
+        <div class="celestial-grid">
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">Honors &amp; Awards</h3>
+              <span class="card-meta">2022 – 2024</span>
+            </div>
+            <div class="card-body" style="margin-top: 0.6rem;">
+              <ul>
+                <li><strong>3rd Place</strong>, ICPC University of Tehran Selection Contest (UTCPC) — <em>2024</em></li>
+                <li><strong>Bronze Medal</strong>, 32nd Iranian National Olympiad in Informatics (INOI); selected for the national summer camp — <em>2022</em></li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="nocturne-card">
+            <div class="card-top">
+              <h3 class="card-title">Skills &amp; Languages</h3>
+              <span class="card-meta">TECHNICAL &amp; SPOKEN</span>
+            </div>
+            <div class="card-body" style="margin-top: 0.6rem;">
+              <ul>
+                <li><strong>Proof assistants:</strong> Isabelle/HOL, Rocq (basic)</li>
+                <li><strong>Programming:</strong> Standard ML, C/C++, Rust, Python, Java, Verilog/SystemVerilog</li>
+                <li><strong>Tools:</strong> LaTeX/TikZ, Git, Linux, shell scripting</li>
+                <li><strong>Languages:</strong> Persian (native), English (fluent)</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==========================================
+         TAB 5: NOTES
+         ========================================== -->
+    <main id="tab-notes" class="tab-panel">
+      <div class="stagger-item" style="animation-delay: 0.05s;">
+        <span class="eyebrow">Lunar Phase V · Waning Crescent</span>
+        <h1 class="hero-title">Research <em>Marginalia &amp; Notes</em></h1>
+        <p class="hero-lead">
+          Concise field notes on the formalisms, language cores, and mathematical problems at the center of my current research and graduate coursework.
+        </p>
+      </div>
+
+      <section class="stagger-item" style="animation-delay: 0.14s;">
+        <div class="section-header">
+          <h2 class="section-title"><span class="numeral">I.</span> Working Notebooks</h2>
+          <span class="section-subtitle">CLICK ANY CARD TO UNFOLD</span>
+        </div>
+
+        <div class="celestial-grid">
+          <!-- Note 1 -->
+          <article class="nocturne-card note-card open" onclick="this.classList.toggle('open')">
+            <div>
+              <span class="note-symbol">⊢</span>
+              <div class="card-top">
+                <h3 class="card-title">Reflective Grounded Arithmetic (RGA)</h3>
+                <span class="card-meta">Note I</span>
+              </div>
+              <div class="card-body" style="margin-top: 0.4rem;">
+                Mechanizing all 41 inference rules of RGA and bridging executable Standard ML implementations with verified Isabelle/HOL extraction.
+              </div>
+              <div class="note-expand">
+                Conducted during my Summer Research Internship at <strong>EPFL’s DEDIS Laboratory</strong> under <strong>Prof. Bryan Ford</strong> (Jul. – Oct. 2026). The effort focused on two complementary layers: testing all 41 inference rules directly in Standard ML, and developing a code-extractable proof checker in Isabelle/HOL alongside work on its soundness proof (acknowledged in <em>Computable Quantification in Reflective Grounded Arithmetic</em>, arXiv:2607.25533).
+              </div>
+            </div>
+            <div class="note-prompt">✦ Toggle Marginalia</div>
+          </article>
+
+          <!-- Note 2 -->
+          <article class="nocturne-card note-card" onclick="this.classList.toggle('open')">
+            <div>
+              <span class="note-symbol">λ</span>
+              <div class="card-top">
+                <h3 class="card-title">A Shared Core for Rebeca Variants</h3>
+                <span class="card-meta">Note II</span>
+              </div>
+              <div class="card-body" style="margin-top: 0.4rem;">
+                Unifying the intermediate representation across actor-based Rebeca language variants for compilation, transformation, and model checking.
+              </div>
+              <div class="note-expand">
+                The focus of my B.Sc. thesis at the <strong>University of Tehran Rebeca Research Group</strong>, supervised by <strong>Dr. Fatemeh Ghassemi</strong> (Oct. 2026 – Present). By designing a single shared core representation, language extensions can be shared cleanly across the compiler, model transformer, and model checker.
+              </div>
+            </div>
+            <div class="note-prompt">✦ Toggle Marginalia</div>
+          </article>
+
+          <!-- Note 3 -->
+          <article class="nocturne-card note-card" onclick="this.classList.toggle('open')">
+            <div>
+              <span class="note-symbol">△</span>
+              <div class="card-top">
+                <h3 class="card-title">Geometric Freeze-Tag in ℝ² &amp; ℝ³</h3>
+                <span class="card-meta">Note III</span>
+              </div>
+              <div class="card-body" style="margin-top: 0.4rem;">
+                Mathematical arguments and improved upper bounds for awakening swarms of asleep robots in two- and three-dimensional metric spaces.
+              </div>
+              <div class="note-expand">
+                Developed at the <strong>Tehran Institute for Advanced Studies (TeIAS)</strong> under <strong>Dr. Sharareh Alipour</strong> (Aug. 2024 – Aug. 2025). Contributed proof ideas and verified mathematical arguments for improved bounds in 2D and 3D spaces, appearing in <em>Proc. AAMAS 2025</em> (Detroit) and <em>JAAMAS</em> Vol. 40, Article 11 (2026).
+              </div>
+            </div>
+            <div class="note-prompt">✦ Toggle Marginalia</div>
+          </article>
+
+          <!-- Note 4 -->
+          <article class="nocturne-card note-card" onclick="this.classList.toggle('open')">
+            <div>
+              <span class="note-symbol">✵</span>
+              <div class="card-top">
+                <h3 class="card-title">Graduate Verification Seminar &amp; Coursework</h3>
+                <span class="card-meta">Note IV</span>
+              </div>
+              <div class="card-body" style="margin-top: 0.4rem;">
+                Studies in Formal Modeling and Verification, Software Testing, and Hardware Verification alongside foundational 20/20 coursework.
+              </div>
+              <div class="note-expand">
+                Building upon full-mark undergraduate foundations in <em>Machines and Language Theory (20/20)</em>, <em>Algorithm Design (20/20)</em>, <em>Computer Aided Digital System (20/20)</em>, and <em>Compiler Design and Programming Languages (19.2/20)</em>, currently completing graduate-level coursework in <em>Formal Modeling and Verification</em>, <em>Introduction to Software Testing</em>, and auditing <em>Hardware Verification</em>.
+              </div>
+            </div>
+            <div class="note-prompt">✦ Toggle Marginalia</div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="quote">“Under a swirling nocturnal sky of formal proofs and quiet stars.”</div>
+      <div>Mahdis Mirzaei · Tehran &amp; Lausanne</div>
+    </footer>
+  </div>
+
+  <!-- Floating Controls to Admire the Painting / Moon Phase -->
+  <div class="sky-controls">
+    <span class="phase-indicator" id="phase-label">Phase I · Waxing Crescent</span>
+    <button class="sky-toggle" id="sky-btn" onclick="toggleSkyMode()">
+      <span>☾</span> Observe Sky
+    </button>
+  </div>
+
+  <!-- ==========================================
+       SCRIPT: TAB CHOREOGRAPHY & VAN GOGH ENGINE
+       ========================================== -->
+  <script>
+    // Lunar Phases mapped to Tabs
+    const tabLunarConfig = {
+      home:     { phase: 0.22, label: 'Phase I · Waxing Crescent',   vortexShift: 0.0 },
+      research: { phase: 0.50, label: 'Phase II · First Quarter',    vortexShift: 0.35 },
+      projects: { phase: 0.76, label: 'Phase III · Waxing Gibbous',  vortexShift: 0.7 },
+      cv:       { phase: 1.00, label: 'Phase IV · Full Moon',        vortexShift: 1.05 },
+      notes:    { phase: -0.28, label: 'Phase V · Waning Crescent',  vortexShift: 1.4 }
+    };
+
+    let currentLunarPhase = 0.22;
+    let targetLunarPhase = 0.22;
+    let currentVortexShift = 0.0;
+    let targetVortexShift = 0.0;
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+
+      const targetPanel = document.getElementById('tab-' + tabId);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+      }
+
+      if (tabLunarConfig[tabId]) {
+        targetLunarPhase = tabLunarConfig[tabId].phase;
+        targetVortexShift = tabLunarConfig[tabId].vortexShift;
+        document.getElementById('phase-label').textContent = tabLunarConfig[tabId].label;
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterCV(category, btnEl) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      btnEl.classList.add('active');
+
+      document.querySelectorAll('.cv-section').forEach(sec => {
+        if (category === 'all' || sec.dataset.cv === category) {
+          sec.style.display = 'block';
+        } else {
+          sec.style.display = 'none';
+        }
+      });
+    }
+
+    function toggleSkyMode() {
+      document.body.classList.toggle('sky-mode');
+      const btn = document.getElementById('sky-btn');
+      if (document.body.classList.contains('sky-mode')) {
+        btn.innerHTML = '<span>✦</span> Return to Portfolio';
+      } else {
+        btn.innerHTML = '<span>☾</span> Observe Sky';
+      }
+    }
+
+    /* ==========================================================
+       VAN GOGH "STARRY NIGHT" IMPASTO & LUNAR CANVAS ENGINE
+       ========================================================== */
+    const canvas = document.getElementById('nocturne-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let mouse = { x: width * 0.78, y: height * 0.22, vx: 0, vy: 0 };
+    let smoothMouse = { x: width * 0.78, y: height * 0.22 };
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    // Painterly Palette inspired by Van Gogh's Starry Night (Saint-Rémy, 1889)
+    const skyColors = [
+      '#0b162c', '#10213f', '#162d54', '#1d3b6c',
+      '#274b82', '#335d96', '#1c3352', '#132644'
+    ];
+    const swirlGoldColors = [
+      '#f5d77f', '#e8be5a', '#fae7ac', '#d4a644', '#9ab6e0'
+    ];
+
+    let strokes = [];
+    let haloStars = [];
+
+    function initScene() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+
+      strokes = [];
+      const strokeCount = Math.min(Math.floor((width * height) / 950), 1350);
+
+      for (let i = 0; i < strokeCount; i++) {
+        const isGoldenWind = Math.random() < 0.14;
+        strokes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          len: 10 + Math.random() * 18,
+          thick: isGoldenWind ? (1.3 + Math.random() * 1.8) : (1.8 + Math.random() * 2.8),
+          speed: 0.18 + Math.random() * 0.38,
+          color: isGoldenWind
+            ? swirlGoldColors[Math.floor(Math.random() * swirlGoldColors.length)]
+            : skyColors[Math.floor(Math.random() * skyColors.length)],
+          alpha: isGoldenWind ? (0.35 + Math.random() * 0.45) : (0.28 + Math.random() * 0.45),
+          isGolden: isGoldenWind,
+          phaseOffset: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Constellation Halo Stars (representing her research anchors)
+      haloStars = [
+        { rx: 0.16, ry: 0.18, r: 4.5, rings: 3, pulse: 0.0 },
+        { rx: 0.34, ry: 0.12, r: 3.5, rings: 2, pulse: 1.3 },
+        { rx: 0.54, ry: 0.26, r: 5.0, rings: 3, pulse: 2.5 },
+        { rx: 0.12, ry: 0.52, r: 3.8, rings: 2, pulse: 3.8 },
+        { rx: 0.88, ry: 0.62, r: 4.2, rings: 3, pulse: 4.9 },
+        { rx: 0.46, ry: 0.78, r: 3.2, rings: 2, pulse: 0.7 }
+      ];
+    }
+
+    window.addEventListener('resize', initScene);
+    initScene();
+
+    // Swirling Flow-Field Vector Calculation (Van Gogh Eddies + Moon Orbit)
+    function getFlowAngle(x, y, time) {
+      const moonX = width * 0.78;
+      const moonY = height * 0.22;
+
+      // Primary wind wave across the canvas
+      let nx = (x / width) * 3.2;
+      let ny = (y / height) * 3.2;
+      let baseAngle =
+        Math.sin(nx * 1.4 + time * 0.18 + currentVortexShift) *
+        Math.cos(ny * 1.4 - time * 0.12) * Math.PI;
+
+      // Central Starry Night S-vortex eddy
+      const v1x = width * 0.42;
+      const v1y = height * 0.36;
+      const dx1 = x - v1x;
+      const dy1 = y - v1y;
+      const dist1 = Math.sqrt(dx1 * dx1 + dy1 * dy1) + 1;
+      const vortex1Influence = Math.exp(-dist1 / (Math.min(width, height) * 0.28));
+      const vortex1Angle = Math.atan2(dy1, dx1) + Math.PI * 0.52;
+
+      // Lunar Vortex around the Moon
+      const dxM = x - moonX;
+      const dyM = y - moonY;
+      const distM = Math.sqrt(dxM * dxM + dyM * dyM) + 1;
+      const moonInfluence = Math.exp(-distM / (Math.min(width, height) * 0.22));
+      const moonAngle = Math.atan2(dyM, dxM) + Math.PI * 0.5;
+
+      // Subtle Cursor Swirl
+      const dxC = x - smoothMouse.x;
+      const dyC = y - smoothMouse.y;
+      const distC = Math.sqrt(dxC * dxC + dyC * dyC) + 1;
+      const cursorInfluence = Math.exp(-distC / 150) * 0.55;
+      const cursorAngle = Math.atan2(dyC, dxC) + Math.PI * 0.5;
+
+      return (
+        baseAngle * (1 - vortex1Influence * 0.65 - moonInfluence * 0.75) +
+        vortex1Angle * (vortex1Influence * 0.65) +
+        moonAngle * (moonInfluence * 0.75) +
+        cursorAngle * cursorInfluence
+      );
+    }
+
+    // Draw Van Gogh Concentric Impasto Moon with Dynamic Phase
+    function drawImpastoMoon(time) {
+      const moonX = width * 0.78;
+      const moonY = height * 0.22;
+      const moonRadius = Math.min(width, height) * 0.068 + 18;
+
+      // Soft atmospheric golden aura
+      const aura = ctx.createRadialGradient(
+        moonX, moonY, moonRadius * 0.3,
+        moonX, moonY, moonRadius * 3.6
+      );
+      aura.addColorStop(0, 'rgba(245, 215, 127, 0.22)');
+      aura.addColorStop(0.45, 'rgba(232, 190, 90, 0.08)');
+      aura.addColorStop(1, 'rgba(7, 13, 25, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonRadius * 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Concentric dashed impasto rings around the moon
+      const ringCount = 6;
+      for (let r = 1; r <= ringCount; r++) {
+        const rad = moonRadius + r * 11;
+        const segments = 14 + r * 4;
+        for (let s = 0; s < segments; s++) {
+          const a1 = (s / segments) * Math.PI * 2 + time * 0.06 * (r % 2 === 0 ? 1 : -1);
+          const a2 = a1 + (Math.PI / segments) * 1.15;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, rad, a1, a2);
+          ctx.strokeStyle = r % 2 === 0
+            ? `rgba(245, 215, 127, ${0.32 - r * 0.04})`
+            : `rgba(154, 182, 224, ${0.26 - r * 0.03})`;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+      }
+
+      // Luminous Moon Disc
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2);
+      const discGrad = ctx.createRadialGradient(
+        moonX - moonRadius * 0.2, moonY - moonRadius * 0.2, moonRadius * 0.1,
+        moonX, moonY, moonRadius
+      );
+      discGrad.addColorStop(0, '#fff7dc');
+      discGrad.addColorStop(0.65, '#f5d478');
+      discGrad.addColorStop(1, '#dead43');
+      ctx.fillStyle = discGrad;
+      ctx.fill();
+
+      // Dynamic Lunar Phase Shadow Occluder
+      // currentLunarPhase: 1.0 = Full Moon, 0.22 = Crescent, 0.5 = Quarter
+      const phaseDist = currentLunarPhase * moonRadius * 1.85;
+      if (Math.abs(currentLunarPhase) < 0.98) {
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.beginPath();
+        const shadowOffsetX = currentLunarPhase >= 0
+          ? -moonRadius * 0.75 - phaseDist * 0.55
+          : moonRadius * 0.75 - phaseDist * 0.55;
+        ctx.arc(
+          moonX + shadowOffsetX,
+          moonY - moonRadius * 0.08,
+          moonRadius * 0.96,
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = '#0c182e';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Draw Van Gogh Swirling Halo Stars
+    function drawHaloStars(time) {
+      haloStars.forEach((star) => {
+        const sx = star.rx * width;
+        const sy = star.ry * height;
+        const pulse = Math.sin(time * 1.4 + star.pulse) * 0.15 + 0.85;
+
+        // Core star dot
+        ctx.beginPath();
+        ctx.arc(sx, sy, star.r * pulse, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff5cf';
+        ctx.fill();
+
+        // Concentric broken impasto rings
+        for (let ring = 1; ring <= star.rings; ring++) {
+          const ringRad = star.r + ring * 6.5;
+          const dashes = 5 + ring * 2;
+          for (let d = 0; d < dashes; d++) {
+            const startA = (d / dashes) * Math.PI * 2 + time * 0.2 * (ring % 2 ? 1 : -1);
+            const endA = startA + (Math.PI / dashes) * 1.1;
+            ctx.beginPath();
+            ctx.arc(sx, sy, ringRad, startA, endA);
+            ctx.strokeStyle = `rgba(243, 211, 122, ${(0.28 - ring * 0.07) * pulse})`;
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+        }
+      });
+    }
+
+    let startTime = performance.now();
+
+    function animate(now) {
+      const time = (now - startTime) * 0.001;
+
+      // Smoothly interpolate lunar phase & mouse coordinates
+      currentLunarPhase += (targetLunarPhase - currentLunarPhase) * 0.05;
+      currentVortexShift += (targetVortexShift - currentVortexShift) * 0.04;
+      smoothMouse.x += (mouse.x - smoothMouse.x) * 0.06;
+      smoothMouse.y += (mouse.y - smoothMouse.y) * 0.06;
+
+      // Deep Prussian Nocturne Wash
+      ctx.fillStyle = '#070e1b';
+      ctx.fillRect(0, 0, width, height);
+
+      // Render Swirling Impasto Brushstrokes
+      for (let i = 0; i < strokes.length; i++) {
+        const s = strokes[i];
+        const angle = getFlowAngle(s.x, s.y, time);
+
+        const halfLen = s.len * 0.5;
+        const x1 = s.x - Math.cos(angle) * halfLen;
+        const y1 = s.y - Math.sin(angle) * halfLen;
+        const x2 = s.x + Math.cos(angle) * halfLen;
+        const y2 = s.y + Math.sin(angle) * halfLen;
+
+        // Slight curve control point for organic brushstroke feel
+        const cx = s.x + Math.cos(angle + Math.PI * 0.5) * 2.2;
+        const cy = s.y + Math.sin(angle + Math.PI * 0.5) * 2.2;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(cx, cy, x2, y2);
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = s.alpha;
+        ctx.lineWidth = s.thick;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Advance stroke gently along the wind current
+        s.x += Math.cos(angle) * s.speed;
+        s.y += Math.sin(angle) * s.speed;
+
+        // Wrap around screen edges seamlessly
+        if (s.x < -30) s.x = width + 30;
+        if (s.x > width + 30) s.x = -30;
+        if (s.y < -30) s.y = height + 30;
+        if (s.y > height + 30) s.y = -30;
+      }
+
+      ctx.globalAlpha = 1;
+
+      // Render Stars & Moon
+      drawHaloStars(time);
+      drawImpastoMoon(time);
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
