@@ -1616,7 +1616,7 @@
       research: { phase: 0.50, label: 'Phase II · First Quarter',    vortexShift: 0.35 },
       projects: { phase: 0.76, label: 'Phase III · Waxing Gibbous',  vortexShift: 0.7 },
       cv:       { phase: 1.00, label: 'Phase IV · Full Moon',        vortexShift: 1.05 },
-      notes:    { phase: -0.28, label: 'Phase V · Waning Crescent',  vortexShift: 1.4 }
+      notes:    { phase: 1.28, label: 'Phase V · Waning Crescent',  vortexShift: 1.4 }
     };
 
     let currentLunarPhase = 0.22;
@@ -1835,15 +1835,17 @@
       ctx.fillStyle = discGrad;
       ctx.fill();
 
-      // Dynamic Lunar Phase Shadow Occluder
-      // currentLunarPhase: 1.0 = Full Moon, 0.22 = Crescent, 0.5 = Quarter
-      const phaseDist = currentLunarPhase * moonRadius * 1.85;
-      if (Math.abs(currentLunarPhase) < 0.98) {
+      // Shadow fades at full moon, then emerges from the opposite edge.
+      const phaseFromFull = currentLunarPhase - 1;
+      const fade = Math.min(1, Math.abs(phaseFromFull) / 0.14);
+      const shadowOpacity = fade * fade * (3 - 2 * fade);
+      if (shadowOpacity > 0) {
         ctx.globalCompositeOperation = 'source-atop';
+        ctx.globalAlpha = shadowOpacity;
         ctx.beginPath();
-        const shadowOffsetX = currentLunarPhase >= 0
-          ? -moonRadius * 0.75 - phaseDist * 0.55
-          : moonRadius * 0.75 - phaseDist * 0.55;
+        const shadowOffsetX = phaseFromFull < 0
+          ? moonRadius * (-0.75 - currentLunarPhase * 1.25)
+          : moonRadius * (2 - phaseFromFull * 3.6071);
         ctx.arc(
           moonX + shadowOffsetX,
           moonY - moonRadius * 0.08,
